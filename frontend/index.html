@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>DocChain — Secure Document Verification</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js"></script>
+</head>
+<body>
+
+  <nav>
+    <div class="logo">🔗 DocChain</div>
+    <a href="verify.html">Verify Document</a>
+    <a href="#login" class="btn-outline">Login</a>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-text">
+        <span class="badge">🛡️ Blockchain Verified</span>
+        <h1>Secure Document Verification System</h1>
+        <p>Issue, verify, and manage certificates on the Ethereum blockchain — tamper-proof, transparent, and instantly verifiable by anyone.</p>
+        <div class="hero-btns">
+          <a href="verify.html" class="btn-primary">✓ Verify a Document</a>
+          <a href="#login" class="btn-secondary">Institution Login</a>
+        </div>
+        <div class="hero-stats">
+          <div><div class="num" id="statDocs">—</div><div class="label">Documents Issued</div></div>
+          <div><div class="num">Sepolia</div><div class="label">Ethereum Testnet</div></div>
+          <div><div class="num">100%</div><div class="label">Tamper Proof</div></div>
+        </div>
+      </div>
+      <div class="hero-cards">
+        <div class="float-card"><span class="emoji">✅</span>Verified Instantly</div>
+        <div class="float-card"><span class="emoji">🔗</span>Stored on Blockchain</div>
+        <div class="float-card"><span class="emoji">🔒</span>Tamper Proof Hashing</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="section">
+    <div class="section-head">
+      <span class="badge">⚙️ Process</span>
+      <h2>How It Works</h2>
+      <p>Simple, secure, and transparent verification in 4 steps</p>
+    </div>
+    <div class="steps-grid">
+      <div class="step">
+        <div class="circle">📄<span class="num">1</span></div>
+        <h4>Issue Document</h4>
+        <p>Approved institution uploads a document with holder details</p>
+      </div>
+      <div class="step">
+        <div class="circle">#️⃣<span class="num">2</span></div>
+        <h4>Generate Hash</h4>
+        <p>System creates a unique SHA-256 fingerprint of the file</p>
+      </div>
+      <div class="step">
+        <div class="circle">🔗<span class="num">3</span></div>
+        <h4>Store on Blockchain</h4>
+        <p>Hash is permanently recorded on Ethereum Sepolia testnet</p>
+      </div>
+      <div class="step">
+        <div class="circle">🔍<span class="num">4</span></div>
+        <h4>Verify Anytime</h4>
+        <p>Anyone can upload the file to instantly check authenticity</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="section" style="padding-top:0">
+    <div class="section-head" style="text-align:left;max-width:500px;margin-bottom:0">
+      <span class="badge">💡 Why DocChain?</span>
+      <h2>Built for Trust & Transparency</h2>
+      <p>Our blockchain-based verification system ensures documents cannot be forged, lost, or tampered with.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-check"><span class="tick">✓</span> Immutable Blockchain Records</div>
+      <div class="feature-check"><span class="tick">✓</span> Instant Verification</div>
+      <div class="feature-check"><span class="tick">✓</span> SHA-256 Secure Hashing</div>
+      <div class="feature-check"><span class="tick">✓</span> QR Code Access</div>
+      <div class="feature-check"><span class="tick">✓</span> Role-Based Access Control</div>
+      <div class="feature-check"><span class="tick">✓</span> Public, No-Login Verification</div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <div class="cta-band">
+    <div>
+      <h3>Ready to Get Started?</h3>
+      <p>Register your institution and start issuing tamper-proof documents today.</p>
+    </div>
+    <a href="#login">Get Started →</a>
+  </div>
+
+  <!-- LOGIN / REGISTER -->
+  <div class="box" id="login">
+    <h2>🔐 Issuer Login</h2>
+    <input id="le" placeholder="Email">
+    <input id="lp" type="password" placeholder="Password">
+    <button onclick="login()">Login</button>
+    <p id="lmsg"></p>
+
+    <hr>
+    <h3>🏫 New Institution? Register</h3>
+    <input id="rn" placeholder="Institution name">
+    <input id="re" placeholder="Email">
+    <input id="rp" type="password" placeholder="Password">
+    <button onclick="reg()">Register</button>
+    <p id="rmsg"></p>
+  </div>
+
+  <p class="footer-note">DocChain © 2026 — Built on Ethereum Sepolia Testnet</p>
+
+  <script>
+    async function login() {
+      try {
+        const d = await api('/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: le.value, password: lp.value })
+        });
+        localStorage.setItem('token', d.token);
+        localStorage.setItem('role', d.role);
+        location.href = d.role === 'admin' ? 'admin.html' : 'dashboard.html';
+      } catch (e) { lmsg.innerText = e.message; }
+    }
+
+    async function reg() {
+      try {
+        const d = await api('/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: rn.value, email: re.value, password: rp.value })
+        });
+        rmsg.innerText = d.message;
+      } catch (e) { rmsg.innerText = e.message; }
+    }
+  </script>
+</body>
+</html>

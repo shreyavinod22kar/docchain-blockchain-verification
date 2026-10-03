@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Panel — DocChain</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js"></script>
+</head>
+<body>
+
+  <nav>
+    <div class="logo">🔗 DocChain — Admin</div>
+    <a href="verify.html">Verify</a>
+    <a href="#" onclick="logout()" class="btn-outline">Logout</a>
+  </nav>
+
+  <div class="box">
+    <h3>🏫 Institutions (Issuers)</h3>
+    <p style="margin-top:-4px">Approve institutions before they can issue documents</p>
+    <table>
+      <thead><tr><th>Name</th><th>Email</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div id="emptyMsg" style="display:none;text-align:center;padding:30px;color:var(--muted)">
+      📭 No institutions registered yet.
+    </div>
+  </div>
+
+  <p class="footer-note">DocChain © 2026 — Built on Ethereum Sepolia Testnet</p>
+
+  <script>
+    async function approve(id) {
+      try {
+        await api('/admin/approve/' + id, { method: 'POST' });
+        load();
+      } catch (e) { alert(e.message); }
+    }
+
+    async function load() {
+      try {
+        const list = await api('/admin/issuers');
+        if (list.length === 0) {
+          rows.innerHTML = '';
+          emptyMsg.style.display = 'block';
+          return;
+        }
+        emptyMsg.style.display = 'none';
+        rows.innerHTML = list.map(u => `<tr>
+          <td>${u.name}</td><td>${u.email}</td>
+          <td><span class="status-pill ${u.approved ? 'status-valid' : 'status-pending'}">${u.approved ? '✅ Approved' : '⏳ Pending'}</span></td>
+          <td>${u.approved ? '-' : `<a href="#" onclick="approve(${u.id})">Approve</a>`}</td>
+        </tr>`).join('');
+      } catch (e) { location.href = 'index.html'; }
+    }
+    load();
+  </script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard — DocChain</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js"></script>
+</head>
+<body>
+
+  <nav>
+    <div class="logo">🔗 DocChain</div>
+    <a href="index.html">Home</a>
+    <a href="verify.html">Verify</a>
+    <a href="#" onclick="logout()" class="btn-outline">Logout</a>
+  </nav>
+
+  <div class="box">
+    <h3>📤 Issue New Document</h3>
+    <p style="margin-top:-4px">Upload a document to register its hash on the blockchain</p>
+    <input id="title" placeholder="Document title (e.g. Degree Certificate)">
+    <input id="hn" placeholder="Holder name">
+    <input id="he" placeholder="Holder email">
+    <input id="file" type="file">
+    <button onclick="issue()">🔗 Issue on Blockchain</button>
+    <p id="msg"></p>
+  </div>
+
+  <div class="box">
+    <h3>📁 My Documents</h3>
+    <table>
+      <thead><tr><th>ID</th><th>Title</th><th>Holder</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div id="emptyMsg" style="display:none;text-align:center;padding:30px;color:var(--muted)">
+      📭 No documents issued yet. Issue your first document above!
+    </div>
+  </div>
+
+  <p class="footer-note">DocChain © 2026 — Built on Ethereum Sepolia Testnet</p>
+
+  <script>
+    async function issue() {
+      msg.innerText = '⏳ Sending transaction to blockchain...';
+      const fd = new FormData();
+      fd.append('title', title.value);
+      fd.append('holderName', hn.value);
+      fd.append('holderEmail', he.value);
+      fd.append('file', file.files[0]);
+      try {
+        const d = await api('/documents/issue', { method: 'POST', body: fd });
+        msg.innerText = '✅ Issued! ID: ' + d.docId + ' | Tx: ' + d.txHash.slice(0,20) + '...';
+        title.value = ''; hn.value = ''; he.value = ''; file.value = '';
+        load();
+      } catch (e) { msg.innerText = '❌ ' + e.message; }
+    }
+
+    async function revoke(id) {
+      if (!confirm('Revoke ' + id + '?')) return;
+      try {
+        await api('/documents/' + id + '/revoke', { method: 'POST' });
+        load();
+      } catch (e) { alert(e.message); }
+    }
+
+    async function load() {
+      try {
+        const docs = await api('/documents');
+        if (docs.length === 0) {
+          rows.innerHTML = '';
+          emptyMsg.style.display = 'block';
+          return;
+        }
+        emptyMsg.style.display = 'none';
+        rows.innerHTML = docs.map(d => `<tr>
+          <td>${d.doc_id}</td><td>${d.title}</td><td>${d.holder_name}</td>
+          <td><span class="status-pill ${d.revoked ? 'status-revoked' : 'status-valid'}">${d.revoked ? '⚠️ Revoked' : '✅ Valid'}</span></td>
+          <td><a href="/api/qr/${d.doc_id}" target="_blank">📱 QR</a> |
+              <a href="#" onclick="revoke('${d.doc_id}')">🚫 Revoke</a></td>
+        </tr>`).join('');
+      } catch (e) { location.href = 'index.html'; }
+    }
+    load();
+  </script>
+</body>
+</html>

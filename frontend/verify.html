@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Verify Document — DocChain</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js"></script>
+</head>
+<body>
+
+  <nav>
+    <div class="logo">🔗 DocChain</div>
+    <a href="index.html">Home</a>
+    <a href="index.html#login" class="btn-outline">Issuer Login</a>
+  </nav>
+
+  <div class="box">
+    <h2>🔍 Verify a Document</h2>
+    <p style="margin-top:-6px">Check if a document is authentic, revoked, or forged — no login required</p>
+
+    <h3 style="font-size:15px;margin-bottom:6px">📎 Upload File</h3>
+    <input id="file" type="file">
+    <button onclick="vf()">Verify File</button>
+
+    <hr>
+
+    <h3 style="font-size:15px;margin-bottom:6px">🔑 Or Enter Document ID</h3>
+    <input id="did" placeholder="e.g. DOC-A1B2C3D4">
+    <button onclick="vi()">Verify by ID</button>
+
+    <div id="out"></div>
+  </div>
+
+  <p class="footer-note">DocChain © 2026 — Built on Ethereum Sepolia Testnet</p>
+
+  <script>
+    function show(d) {
+      const meta = {
+        AUTHENTIC: { label: '✅ Authentic Document', desc: 'This document is verified and matches the blockchain record.' },
+        REVOKED:   { label: '⚠️ Document Revoked', desc: 'This document was issued but has since been revoked by the issuer.' },
+        NOT_FOUND: { label: '❌ Not Found / Possibly Forged', desc: 'This file does not match any record on the blockchain. It may be tampered with or was never issued.' }
+      }[d.status];
+
+      let h = `<div class="result-box ${d.status}"><b>${meta.label}</b><p style="color:inherit;opacity:0.85;margin:0 0 10px">${meta.desc}</p>`;
+      if (d.meta) h += `<div>📄 Title: <b>${d.meta.title}</b></div><div>👤 Holder: <b>${d.meta.holderName}</b></div>`;
+      if (d.meta && d.meta.txHash) h += `<div>🔗 Tx: <a href="https://sepolia.etherscan.io/tx/${d.meta.txHash}" target="_blank">${d.meta.txHash.slice(0,20)}...</a></div>`;
+      if (d.chain && d.chain.exists) h += `<div>🏢 Issuer Wallet: <small>${d.chain.issuer}</small></div><div>📅 Issued: ${new Date(d.chain.issuedAt * 1000).toLocaleString()}</div>`;
+      if (d.hash) h += `<div style="margin-top:8px"><small>Hash: ${d.hash}</small></div>`;
+      out.innerHTML = h + '</div>';
+    }
+
+    async function vf() {
+      if (!file.files[0]) { out.innerHTML = '<div class="result-box NOT_FOUND"><b>Please choose a file first</b></div>'; return; }
+      out.innerHTML = '<p>⏳ Checking blockchain...</p>';
+      const fd = new FormData();
+      fd.append('file', file.files[0]);
+      try { show(await api('/verify', { method: 'POST', body: fd })); }
+      catch (e) { out.innerHTML = '<div class="result-box NOT_FOUND"><b>Error</b><p>' + e.message + '</p></div>'; }
+    }
+
+    async function vi() {
+      if (!did.value) { out.innerHTML = '<div class="result-box NOT_FOUND"><b>Please enter a Document ID</b></div>'; return; }
+      out.innerHTML = '<p>⏳ Checking blockchain...</p>';
+      try { show(await api('/verify/' + did.value)); }
+      catch (e) { out.innerHTML = '<div class="result-box NOT_FOUND"><b>Error</b><p>' + e.message + '</p></div>'; }
+    }
+
+    const id = new URLSearchParams(location.search).get('id');
+    if (id) { did.value = id; vi(); }
+  </script>
+</body>
+</html>
