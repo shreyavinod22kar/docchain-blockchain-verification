@@ -2,6 +2,7 @@ require('dotenv').config();
 const express = require('express');
 const multer = require('multer');
 const crypto = require('crypto');
+const fs = require('fs');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const Database = require('better-sqlite3');
@@ -13,7 +14,14 @@ const { address, abi } = require('./contract.json');
 const app = express();
 app.use(express.json());
 app.use(express.static(path.join(__dirname, '../frontend')));
-const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 10 * 1024 * 1024 } });
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+
+// ---------- File Upload Config (saves to disk now) ----------
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => cb(null, 'uploads/'),
+  filename: (req, file, cb) => cb(null, Date.now() + '-' + file.originalname)
+});
+const upload = multer({ storage, limits: { fileSize: 10 * 1024 * 1024 } });
 
 // ---------- Database ----------
 const db = new Database('docs.db');
@@ -26,6 +34,14 @@ CREATE TABLE IF NOT EXISTS documents(
   holder_name TEXT, holder_email TEXT, hash TEXT UNIQUE, tx_hash TEXT,
   issuer_id INTEGER, issued_at TEXT DEFAULT CURRENT_TIMESTAMP, revoked INTEGER DEFAULT 0);
 `);
+
+// Add file_path column if it doesn't exist (for existing databases)
+try {
+  db.exec(`ALTER TABLE documents ADD COLUMN file_path TEXT`);
+} catch (e) {
+  // Column already exists, ignore error
+}
+
 if (!db.prepare('SELECT 1 FROM users WHERE role=?').get('admin')) {
   db.prepare('INSERT INTO users(name,email,password,role,approved) VALUES(?,?,?,?,1)')
     .run('Admin', process.env.ADMIN_EMAIL, bcrypt.hashSync(process.env.ADMIN_PASSWORD, 10), 'admin');
@@ -92,15 +108,17 @@ app.post('/api/documents/issue', auth(['issuer']), upload.single('file'), async 
     if (!u.approved) return res.status(403).json({ error: 'Issuer not approved by admin yet' });
     if (!req.file) return res.status(400).json({ error: 'File required' });
     const { title, holderName, holderEmail } = req.body;
-    const hash = sha256(req.file.buffer);
+
+    const fileBuffer = fs.readFileSync(req.file.path);
+    const hash = sha256(fileBuffer);
     const docId = 'DOC-' + crypto.randomBytes(4).toString('hex').toUpperCase();
 
     const tx = await contract.issueDocument(hash, docId);
     await tx.wait();
 
-    db.prepare(`INSERT INTO documents(doc_id,title,holder_name,holder_email,hash,tx_hash,issuer_id)
-                VALUES(?,?,?,?,?,?,?)`)
-      .run(docId, title, holderName, holderEmail, hash, tx.hash, req.user.id);
+    db.prepare(`INSERT INTO documents(doc_id,title,holder_name,holder_email,hash,tx_hash,issuer_id,file_path)
+                VALUES(?,?,?,?,?,?,?,?)`)
+      .run(docId, title, holderName, holderEmail, hash, tx.hash, req.user.id, req.file.path);
     res.json({ docId, hash, txHash: tx.hash });
   } catch (e) { res.status(500).json({ error: e.reason || e.message }); }
 });
@@ -131,7 +149,8 @@ function buildResult(chain, meta) {
 app.post('/api/verify', upload.single('file'), async (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ error: 'File required' });
-    const hash = sha256(req.file.buffer);
+    const fileBuffer = fs.readFileSync(req.file.path);
+    const hash = sha256(fileBuffer);
     const chain = await checkOnChain(hash);
     const meta = db.prepare('SELECT * FROM documents WHERE hash=?').get(hash);
     res.json({ hash, ...buildResult(chain, meta) });

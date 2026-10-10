@@ -29,7 +29,7 @@
   <div class="box">
     <h3>📁 My Documents</h3>
     <table>
-      <thead><tr><th>ID</th><th>Title</th><th>Holder</th><th>Status</th><th>Action</th></tr></thead>
+      <thead><tr><th>ID</th><th>Title</th><th>Holder</th><th>Status</th><th>Proof & Actions</th></tr></thead>
       <tbody id="rows"></tbody>
     </table>
     <div id="emptyMsg" style="display:none;text-align:center;padding:30px;color:var(--muted)">
@@ -75,8 +75,12 @@
         rows.innerHTML = docs.map(d => `<tr>
           <td>${d.doc_id}</td><td>${d.title}</td><td>${d.holder_name}</td>
           <td><span class="status-pill ${d.revoked ? 'status-revoked' : 'status-valid'}">${d.revoked ? '⚠️ Revoked' : '✅ Valid'}</span></td>
-          <td><a href="/api/qr/${d.doc_id}" target="_blank">📱 QR</a> |
-              <a href="#" onclick="revoke('${d.doc_id}')">🚫 Revoke</a></td>
+          <td>
+              <a href="https://sepolia.etherscan.io/tx/${d.tx_hash}" target="_blank">🔗 Blockchain</a> |
+              <a href="/${d.file_path}" target="_blank">📄 File</a> |
+              <a href="/api/qr/${d.doc_id}" target="_blank">📱 QR</a> |
+              <a href="#" onclick="revoke('${d.doc_id}')">🚫 Revoke</a>
+          </td>
         </tr>`).join('');
       } catch (e) { location.href = 'index.html'; }
     }
