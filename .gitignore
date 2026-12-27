@@ -1,6 +1,29 @@
-node_modules
+# Dependencies
+node_modules/
+
+# Environment secrets
 .env
-docs.db
-cache
-artifacts
+.env.*
+!.env.example
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Uploaded documents
+uploads/
+
+# Hardhat
+cache/
+artifacts/
+
+# Logs
 *.log
+
+# Backup files
+*.zip
+
+# OS files
+.DS_Store
+Thumbs.db
