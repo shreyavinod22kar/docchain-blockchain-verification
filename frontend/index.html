@@ -1,16 +1,22 @@
+
 <!DOCTYPE html>
 <html>
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>DocChain — Secure Document Verification</title>
   <link rel="stylesheet" href="style.css">
   <script src="app.js"></script>
 </head>
 <body>
 
+  <!-- NAVBAR -->
   <nav>
     <div class="logo">🔗 DocChain</div>
+    <a href="#about">About</a>
     <a href="verify.html">Verify Document</a>
+    <a href="https://github.com/shreyavinod22kar/docchain-blockchain-verification"
+       target="_blank" rel="noopener noreferrer">GitHub ↗</a>
     <a href="#login" class="btn-outline">Login</a>
   </nav>
 
@@ -86,7 +92,8 @@
       <div class="feature-check"><span class="tick">✓</span> Public, No-Login Verification</div>
     </div>
   </section>
-  <!-- WHO'S WHO -->
+
+  <!-- WHO USES DOCCHAIN -->
   <section class="section" style="padding-top:0">
     <div class="section-head">
       <span class="badge">👥 Who Uses This</span>
@@ -102,17 +109,69 @@
       <div class="step">
         <div class="circle">🧑‍🎓</div>
         <h4>2. Holder (You)</h4>
-        <p>You keep your own certificate file — just like a PDF or physical copy — and submit it wherever needed.</p>
+        <p>You keep your own certificate file and submit it wherever needed.</p>
       </div>
       <div class="step">
         <div class="circle">🏢</div>
         <h4>3. Verifier (Employer / Next College)</h4>
-        <p>A third party — not you — checks if YOUR submitted file matches the blockchain record. No account needed for them.</p>
+        <p>A third party checks if the submitted file matches the blockchain record. No account needed.</p>
       </div>
     </div>
     <p style="text-align:center;margin-top:30px;font-size:13px">
-      💡 Inspired by MIT's Blockcerts — a real, production blockchain credentialing system used since 2015.
+      💡 Inspired by MIT's Blockcerts — a real blockchain credentialing initiative.
     </p>
+  </section>
+
+  <!-- ABOUT DOCCHAIN - NEW -->
+  <section class="section" id="about">
+    <div class="section-head">
+      <span class="badge">🔗 About The Project</span>
+      <h2>About DocChain</h2>
+      <p>A Blockchain-Based Certificate Verification Platform</p>
+    </div>
+
+    <div class="about-content">
+      <h3>What is DocChain?</h3>
+      <p>
+        DocChain is a blockchain-based document verification system
+        designed to make certificate verification secure, transparent,
+        and reliable. It allows institutions to issue digital certificates
+        and enables anyone to verify their authenticity.
+      </p>
+
+      <h3>Why DocChain?</h3>
+      <p>
+        Traditional certificate verification can be time-consuming and
+        vulnerable to document forgery. DocChain uses SHA-256 hashing
+        and blockchain technology to maintain tamper-evident records
+        and simplify the verification process.
+      </p>
+
+      <h3>Technologies Used</h3>
+      <div class="features-grid">
+        <div class="feature-check">✓ Solidity & Smart Contracts</div>
+        <div class="feature-check">✓ Ethereum Sepolia Testnet</div>
+        <div class="feature-check">✓ Hardhat & Ethers.js</div>
+        <div class="feature-check">✓ Node.js & Express.js</div>
+        <div class="feature-check">✓ SQLite Database</div>
+        <div class="feature-check">✓ HTML, CSS & JavaScript</div>
+      </div>
+
+      <div class="about-github">
+        <h3>Explore the Project</h3>
+        <p>
+          Interested in how DocChain works?
+          Explore the source code and project implementation on GitHub.
+        </p>
+        <a
+          href="https://github.com/shreyavinod22kar/docchain-blockchain-verification"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-primary">
+          View Source Code on GitHub ↗
+        </a>
+      </div>
+    </div>
   </section>
 
   <!-- CTA -->
@@ -141,7 +200,14 @@
     <p id="rmsg"></p>
   </div>
 
-  <p class="footer-note">DocChain © 2026 — Built on Ethereum Sepolia Testnet</p>
+  <!-- FOOTER -->
+  <p class="footer-note">
+    DocChain © 2026 — Built on Ethereum Sepolia Testnet |
+    <a href="https://github.com/shreyavinod22kar/docchain-blockchain-verification"
+       target="_blank" rel="noopener noreferrer">
+       GitHub Repository ↗
+    </a>
+  </p>
 
   <script>
     async function login() {
